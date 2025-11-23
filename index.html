@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEL Game: The Power of Words (No Swearing)</title>
+    <style>
+        /* CSS styles remain the same for good display */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .game-container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4682b4;
+            margin-bottom: 20px;
+        }
+
+        #scenario {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #e6f7ff;
+            border-radius: 10px;
+            border-left: 5px solid #4682b4;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+        }
+        
+        #question-stage {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #4682b4;
+            margin-bottom: 10px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .process-options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .color-button, .process-button {
+            padding: 15px 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s ease, opacity 0.3s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            text-align: left;
+            padding-left: 20px;
+        }
+        
+        /* Color Button Styles: Focus on RED (Anger/Frustration) and YELLOW (Stress/Anxiety) for this theme */
+        .color-button[data-color="red"] { background-color: #e74c3c; } 
+        .color-button[data-color="yellow"] { background-color: #f1c40f; color: #333;} 
+        .color-button[data-color="blue"] { background-color: #3498db; } 
+        .color-button[data-color="green"] { background-color: #2ecc71; } 
+        
+        /* Process Button Styles */
+        .process-button {
+            background-color: #87cefa;
+            color: #000;
+            font-weight: normal;
+        }
+
+        .color-button:disabled, .process-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .color-button:hover:not(:disabled), .process-button:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .color-button:active:not(:disabled), .process-button:active:not(:disabled) {
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+            transform: translateY(2px);
+        }
+
+        #feedback {
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 40px;
+            margin-top: 20px;
+        }
+
+        #next-button {
+            padding: 10px 20px;
+            font-size: 1.2em;
+            background-color: #4682b4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        .correct { color: #2ecc71; }
+        .incorrect { color: #e74c3c; }
+        
+        .hide { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>My Emotion Palette 🎨 (Language Focus)</h1>
+
+    <div id="question-stage"></div>
+    <div id="scenario">Click "Start Game" to begin!</div>
+
+    <div class="options-container hide" id="color-options">
+        <button class="color-button" data-color="red" data-emotion="Angry">🔴 Angry 😠 (Fire)</button>
+        <button class="color-button" data-color="yellow" data-emotion="Anxious">🟡 Anxious 😟 (Worry)</button>
+        <button class="color-button" data-color="blue" data-emotion="Sad">🔵 Sad 😢 (Rain)</button>
+        <button class="color-button" data-color="green" data-emotion="Happy">🟢 Happy 😄 (Sunshine)</button>
+    </div>
+    
+    <div class="process-options-container hide" id="process-options">
+    </div>
+
+    <div id="feedback"></div>
+
+    <button id="next-button">Next Question / Start Game</button>
+</div>
+
+<script>
+    // JavaScript Logic (Swearing Consequence Focus)
+    const questions = [
+        // 情境 1: 網路遊戲輸了 (重點：髒話對團隊的傷害)
+        {
+            scenario: "💻 網路遊戲輸了！隊友失誤讓你輸掉比賽。你很生氣，想罵他。",
+            color_answer: "red", emotion: "Angry 😠",
+            process_question: "你現在很 **🔴 憤怒**。你應該選擇哪一個「語言工具」？",
+            process_options: [
+                "A. 「你真是個...！爛透了！」 (用髒話罵隊友) 😡📢",
+                "B. 「我現在很生氣，但我們下次可以試試新戰術。」(表達感受並轉向解決問題) 😮‍💨💬", // Correct Answer
+                "C. 什麼都不說，直接退出遊戲並封鎖他。 🤫🚪",
+            ],
+            process_answer: "B",
+            correct_tip: "很棒！髒話只會讓隊友離開。表達感受並提出方案，才能讓團隊進步。🤝",
+            incorrect_tip: "不對！攻擊性語言會讓你失去朋友。深呼吸，找到有效的詞語。🐢"
+        },
+        // 情境 2: 被冤枉/誤會 (重點：衝動下的反擊)
+        {
+            scenario: "🍎 老師誤會你！你被誤認為故意亂丟垃圾，老師大聲責備你。你覺得被冤枉，很想反擊。",
+            color_answer: "red", emotion: "Angry 😠",
+            process_question: "你現在很 **🔴 憤怒/委屈**。你應該選擇哪一個「語言工具」？",
+            process_options: [
+                "A. 「你這個...！眼睛瞎了嗎？」 (衝動地回罵老師) 🤬💥",
+                "B. 「老師，請等一下。我明白您生氣，但我是不小心灑到的。」(冷靜釐清事實) ✋🗣️", // Correct Answer
+                "C. 什麼都不說，直接大哭跑出教室。 😭🏃💨",
+            ],
+            process_answer: "B",
+            correct_tip: "太棒了！冷靜是你的盾牌。髒話會讓你失去理智，但事實和解釋能保護你。🛡️",
+            incorrect_tip: "不對！髒話和情緒爆發只會讓老師更生氣。先停下來，再慢慢解釋。⚖️"
+        },
+        // 情境 3: 被取笑/言語霸凌 (重點：反擊與界線)
+        {
+            scenario: "👕 同學取笑你！同學說你的新衣服「好土，像你奶奶的。」你感到很受傷。",
+            color_answer: "blue", emotion: "Sad 😢",
+            process_question: "你現在是 **🔵 難過/🔴 憤怒**。你應該選擇哪一個「語言工具」？",
+            process_options: [
+                "A. 「你說話才像...！你全家都土！」 (用攻擊性語言回罵) 💥🤬",
+                "B. 「你說這話讓我很難過。我不喜歡你這樣說我的衣服。」(清楚表達感受和底線) 👂💔", // Correct Answer
+                "C. 默默走開，然後在心裡計畫如何報復他。 😈🤫",
+            ],
+            process_answer: "B",
+            correct_tip: "完美！髒話會把事情鬧大。表達感受是劃清界線，讓對方知道這是不對的。✨",
+            incorrect_tip: "不對！言語攻擊只會讓衝突升級。你的感受很重要，說出來才能保護自己。🗣️"
+        },
+        // 情境 4: 衝動下脫口而出 (重點：衝動的後果)
+        {
+            scenario: "📝 作業被撕破！你的弟弟/妹妹不小心將你花了很多時間完成的作業撕破了。你氣到想對他大吼大叫。",
+            color_answer: "red", emotion: "Angry 😠",
+            process_question: "你現在很 **🔴 憤怒**。哪種表達方式後果最輕？",
+            process_options: [
+                "A. 對他大吼：「你是...豬頭嗎？為什麼要弄壞我的東西！」(最衝動的髒話) 😡📢",
+                "B. **深呼吸三次，走到旁邊說：「我很生氣，因為你弄壞了我的作業！」** (冷靜表達感受) 😮‍💨💬", // Correct Answer
+                "C. 直接推他一把，讓他知道你有多生氣。 🤬🤜",
+            ],
+            process_answer: "B",
+            correct_tip: "沒錯！衝動的髒話可能會讓你受到懲罰，而且嚇到家人。冷靜表達能減少傷害。🧊",
+            incorrect_tip: "不對！推人或罵髒話都會讓問題變大。試著先呼吸，讓大腦冷靜一下。🧠"
+        },
+        // 情境 5: 影響他人的情緒 (重點：語言的傳染性)
+        {
+            scenario: "🤕 走廊被撞倒！你在走廊被同學撞倒，書本和水壺灑了一地。對方不是故意的，但他很緊張。",
+            color_answer: "yellow", emotion: "Anxious 😟",
+            process_question: "你現在很 **🟡 驚訝/🔴 憤怒**。你應該選擇哪一個「語言工具」？",
+            process_options: [
+                "A. 咒罵他：「你走路不長...眼啊！滾開！」(讓對方感覺更害怕) 🤬😱",
+                "B. **先確認自己沒事，然後說：「我沒事，但請你下次慢一點。」** (用平靜語言減少對方的焦慮) 👋🤝", // Correct Answer
+                "C. 站起來，假裝沒事，但一整天都在瞪著他。 👀😠",
+            ],
+            process_answer: "B",
+            correct_tip: "聰明！你的平靜語言也幫助對方冷靜下來。如果罵髒話，對方的焦慮和愧疚感會更重。✨",
+            incorrect_tip: "不對！對著緊張的人罵髒話，會讓衝突擴大。先平靜下來，再解決物品問題。🧊"
+        },
+        // 情境 6: 社交媒體的語言 (重點：網路足跡)
+        {
+            scenario: "📱 網路評論！你看到一個你不喜歡的網紅發了一篇貼文，你很想留言罵他來發洩不滿。",
+            color_answer: "red", emotion: "Angry 😠",
+            process_question: "你現在很 **🔴 憤怒**。你應該選擇哪一個「語言工具」？",
+            process_options: [
+                "A. 留言：「你這個...腦殘！」(在公開場合留下攻擊性詞彙) 😈💬",
+                "B. **不留言，先關閉手機。告訴自己：「這只是網路，不值得我生氣。」** (避免留下數位髒話足跡) 📵🤫", // Correct Answer
+                "C. 傳訊息給朋友，偷偷抱怨他有多糟。 🤐☁️",
+            ],
+            process_answer: "B",
+            correct_tip: "絕對正確！在網路罵髒話，紀錄永遠不會消失。最好的方法是遠離，保護自己。🛡️",
+            incorrect_tip: "不對！網路上的髒話會成為你的數位足跡。關掉手機，深呼吸才是最好的方法。🧘"
+        }
+    ];
+
+    let currentQuestionIndex = -1;
+    let score = 0;
+    let stage = 0; // 0: Initial/End, 1: Color ID, 2: Process Select, 3: Question Done
+
+    const scenarioEl = document.getElementById('scenario');
+    const stageEl = document.getElementById('question-stage');
+    const colorOptionsEl = document.getElementById('color-options');
+    const processOptionsEl = document.getElementById('process-options');
+    const feedbackEl = document.getElementById('feedback');
+    const nextButton = document.getElementById('next-button');
+    const colorButtons = document.querySelectorAll('.color-button');
+
+    // --- Helper Functions ---
+    
+    function setButtonsDisabled(buttons, disabled) {
+        buttons.forEach(btn => btn.disabled = disabled);
+    }
+    
+    function resetGameUI() {
+        colorOptionsEl.classList.add('hide');
+        processOptionsEl.classList.add('hide');
+        feedbackEl.textContent = '';
+        setButtonsDisabled(colorButtons, true);
+    }
+
+    // --- Game Stage Logic ---
+
+    function startGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        stage = 1;
+        nextButton.textContent = 'Next Question';
+        resetGameUI();
+        showColorStage();
+    }
+
+    function showColorStage() {
+        if (currentQuestionIndex >= questions.length) {
+            showResult();
+            return;
+        }
+
+        const q = questions[currentQuestionIndex];
+        stageEl.textContent = `[Stage 1: Find the Color]`;
+        scenarioEl.innerHTML = `Q${currentQuestionIndex + 1}: ${q.scenario}`; // Use innerHTML to show emoji
+        
+        colorOptionsEl.classList.remove('hide');
+        nextButton.classList.add('hide'); 
+        setButtonsDisabled(colorButtons, false);
+    }
+
+    // Check Color Answer (Stage 1)
+    function checkColorAnswer(selectedColor) {
+        const q = questions[currentQuestionIndex];
+        setButtonsDisabled(colorButtons, true);
+        
+        if (selectedColor === q.color_answer) {
+            feedbackEl.className = 'correct';
+            feedbackEl.innerHTML = `✅ **Correct!** You feel **${q.emotion}**!`;
+            stage = 2; // Go to next stage
+            
+            setTimeout(showProcessStage, 1500);
+        } else {
+            feedbackEl.className = 'incorrect';
+            feedbackEl.innerHTML = `❌ **Wrong!** Try **${q.emotion}** color.`;
+            nextButton.textContent = 'Next Question';
+            nextButton.classList.remove('hide');
+            stage = 3; 
+        }
+    }
+
+    // Show Process Selection (Stage 2)
+    function showProcessStage() {
+        const q = questions[currentQuestionIndex];
+        
+        stageEl.textContent = `[Stage 2: Fix the Emotion]`;
+        scenarioEl.innerHTML = q.process_question;
+        feedbackEl.textContent = '';
+        nextButton.classList.add('hide');
+
+        colorOptionsEl.classList.add('hide');
+        processOptionsEl.classList.remove('hide');
+        processOptionsEl.innerHTML = '';
+
+        q.process_options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'process-button';
+            btn.textContent = option;
+            btn.setAttribute('data-index', index);
+            btn.addEventListener('click', () => checkProcessAnswer(btn));
+            processOptionsEl.appendChild(btn);
+        });
+        setButtonsDisabled(processOptionsEl.querySelectorAll('.process-button'), false);
+    }
+    
+    // Check Process Answer (Stage 2)
+    function checkProcessAnswer(clickedButton) {
+        const q = questions[currentQuestionIndex];
+        const selectedIndex = clickedButton.getAttribute('data-index');
+        const processButtons = processOptionsEl.querySelectorAll('.process-button');
+        // Find the index of the correct answer (based on A, B, or C)
+        const correctIndex = q.process_options.findIndex(opt => opt.startsWith(q.process_answer));
+        
+        setButtonsDisabled(processButtons, true);
+        nextButton.classList.remove('hide');
+        stage = 3; 
+
+        if (parseInt(selectedIndex) === correctIndex) {
+            score++;
+            feedbackEl.className = 'correct';
+            feedbackEl.innerHTML = `✅ **Great!** You know what to do! ${q.correct_tip}`;
+            clickedButton.style.backgroundColor = '#2ecc71'; 
+        } else {
+            feedbackEl.className = 'incorrect';
+            feedbackEl.innerHTML = `❌ **Wrong!** The answer is **${q.process_answer}**! ${q.incorrect_tip}`;
+            clickedButton.style.backgroundColor = '#e74c3c'; 
+            if (processButtons[correctIndex]) {
+                processButtons[correctIndex].style.backgroundColor = '#2ecc71';
+            }
+        }
+    }
+
+    // Game Result
+    function showResult() {
+        stageEl.textContent = `🎉 Game Over!`;
+        scenarioEl.innerHTML = `You finished all questions!`;
+        feedbackEl.className = 'correct';
+        feedbackEl.innerHTML = `Your score: **${score}** out of **${questions.length * 2}** points.`;
+        nextButton.textContent = 'Play Again';
+        nextButton.classList.remove('hide');
+        currentQuestionIndex = questions.length;
+        
+        resetGameUI();
+    }
+
+    // --- Event Listeners ---
+    
+    // Listen for color button clicks
+    colorButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            if (stage === 1) {
+                checkColorAnswer(button.getAttribute('data-color'));
+            }
+        });
+    });
+
+    // Listen for Next/Start button click
+    nextButton.addEventListener('click', () => {
+        if (currentQuestionIndex < 0 || currentQuestionIndex >= questions.length) {
+            startGame();
+        } else if (stage === 3) {
+            currentQuestionIndex++;
+            stage = 1;
+            resetGameUI();
+            showColorStage();
+        }
+    });
+
+    // Initial setup on load
+    stageEl.textContent = `[Welcome]`;
+    scenarioEl.innerHTML = "Welcome to 'My Emotion Palette'! Click 'Start Game' to begin.";
+    nextButton.textContent = 'Start Game';
+    nextButton.classList.remove('hide'); 
+    resetGameUI();
+    setButtonsDisabled(colorButtons, true); 
+</script>
+
+</body>
+</html>
